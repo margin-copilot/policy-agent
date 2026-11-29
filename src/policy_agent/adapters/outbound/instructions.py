@@ -34,5 +34,6 @@ Clauses:
 
 
 def instructions(clauses: list[Clause]) -> str:
-    lines = "\n".join(f"[{c.citation}] {c.title}: {c.content}" for c in clauses)
+    # One line per clause, so no clause text starts a line of its own outside its citation.
+    lines = "\n".join(f"[{c.citation}] {c.title}: {' '.join(c.content.split())}" for c in clauses)
     return INSTRUCTIONS.format(clauses=lines)

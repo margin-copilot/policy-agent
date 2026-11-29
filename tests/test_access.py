@@ -26,3 +26,8 @@ def test_unknown_or_repeated_citations_are_dropped():
 def test_citations_are_compared_without_brackets_or_stray_spaces():
     cited = ["[PP-04 §3.2]", " PP-02 §2 ", "[PP-06 §1]"]
     assert keep_known(cited, {"PP-04 §3.2", "PP-02 §2"}) == ["PP-04 §3.2", "PP-02 §2"]
+
+
+def test_citations_the_contract_cant_carry_are_dropped():
+    known = {"TEST-01 §1", "PP-05-N §3"}
+    assert keep_known(["TEST-01 §1", "PP-05-N §3"], known) == ["PP-05-N §3"]

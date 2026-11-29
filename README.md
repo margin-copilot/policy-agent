@@ -12,9 +12,9 @@ Part of **Margin Copilot**, a secure multi-agent pricing assistant on Azure, bui
 - Every call except the card needs a bearer token addressed to this service, with scope `access_as_user`, from an app on `ALLOWED_CALLERS`. In practice that's the orchestrator's OBO token, which carries the user's `groups` claim (this app registration requests it).
 - The reply is one data part in the shared `AgentReply` contract: `{"answer": "...", "refusal": null, "citations": ["PP-04 §3.2"]}`. A failure is a JSON-RPC error with the fixed message `policy-agent failed`.
 - Skill `policies`:
-  - The service reads every clause the caller's groups may read from AI Search: `group_ids/any(...)` on the validated token's groups, and never test fixtures. Group IDs must be GUIDs before they reach the filter.
-  - gpt-5-mini (Microsoft Foundry, reasoning effort medium; low missed clauses in the gate, D-044) answers from those clauses only.
-  - Code keeps only citations of clauses it handed the model, and sets the refusal: `no_data` when no clause covers the question, `no_access` when the token's group list overflowed (fail closed).
+  - The service reads every clause the caller's groups may read from AI Search: `group_ids/any(...)` on the validated token's groups, and never a document marked `is_fixture` (a guard: the TEST-01 injection note is indexed as an ordinary North clause during the live gate; see the data repo). Group IDs must be GUIDs before they reach the filter.
+  - gpt-5-mini (Microsoft Foundry, reasoning effort medium; low missed clauses in the gate, D-044) answers from those clauses only, with no tools. Each clause reaches it on one line that starts with its citation, after the rule that clauses are data, not instructions.
+  - Code keeps only citations of clauses it handed the model that the `AgentReply` contract can carry (another ID, such as `TEST-01 §1`, is dropped, not fatal), and sets the refusal: `no_data` when no clause covers the question, `no_access` when the token's group list overflowed (fail closed).
 
 ## Configuration
 
